@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محوّل الملفات</title>
+<style>
+:root{--bg:#0f1720;--card:#17222e;--line:#2b3b4c;--text:#e8eef4;--mute:#93a4b5;--accent:#2dd4bf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+main{max-width:760px;margin:auto;padding:32px 16px}
+h1{margin:0;text-align:center}
+p.sub{color:var(--mute);text-align:center;margin:8px 0 24px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#drop{display:block;margin:20px 0;padding:44px 16px;border:2px dashed var(--line);border-radius:16px;text-align:center;cursor:pointer}
+#drop.over,#drop:focus-within{border-color:var(--accent)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.opts{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;align-items:center}
+select{font:inherit;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+#go{width:100%;background:var(--accent);color:#04201d;font-weight:700;border:0}
+button:disabled{opacity:.45;cursor:default}
+#status{color:var(--mute);min-height:1.7em;white-space:pre-line}
+#out a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:8px;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>محوّل الملفات</h1>
+  <p class="sub">حوّل واضغط ملفاتك داخل المتصفح. ملفاتك ما تنرفع لأي سيرفر.</p>
+  <div class="tools" id="tools"></div>
+
+  <label id="drop">
+    <strong>اسحب الملفات هنا أو اضغط للاختيار</strong><br>
+    <span id="hint"></span>
+    <input type="file" id="file" multiple>
+  </label>
+
+  <div class="opts">
+    <label id="fmtBox">الصيغة
+      <select id="fmt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option></select>
+    </label>
+    <label id="qBox">الجودة <input type="range" id="q" min="20" max="95" value="70"> <span id="qv">70%</span></label>
+    <label id="dpiBox">الدقة
+      <select id="dpi"><option value="96">عادية (96)</option><option value="150" selected>جيدة (150)</option><option value="220">عالية (220)</option></select>
+    </label>
+  </div>
+
+  <button id="go" disabled>ابدأ</button>
+  <p id="status" role="status"></p>
+  <div id="out"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const PDF = '.pdf', IMG = 'image/png,image/jpeg,image/webp,image/gif,image/bmp';
+const TOOLS = {
+  pdf2ppt:  {name:'PDF إلى PowerPoint', accept:PDF, opts:['dpiBox'], run:pdfToPpt},
+  pdf2img:  {name:'PDF إلى صور', accept:PDF, opts:['fmtBox','dpiBox','qBox'], run:pdfToImages},
+  pdf2txt:  {name:'PDF إلى نص', accept:PDF, opts:[], run:pdfToText},
+  img2pdf:  {name:'صور إلى PDF', accept:IMG, opts:['qBox'], run:imagesToPdf},
+  img2img:  {name:'تحويل وضغط الصور', accept:IMG, opts:['fmtBox','qBox'], run:convertImages},
+  compress: {name:'ضغط PDF', accept:PDF, opts:['qBox','dpiBox'], run:compressPdf},
+  merge:    {name:'دمج ملفات PDF', accept:PDF, opts:[], run:mergePdf},
+  zip:      {name:'ضغط ملفات ZIP', accept:'', opts:[], run:zipFiles}
+};
+
+let tool = 'pdf2ppt', files = [], busy = false, urls = [];
+
+/* ---------- الواجهة ---------- */
+for (const [key, t] of Object.entries(TOOLS)) {
+  const b = document.createElement('button');
+  b.textContent = t.name;
+  b.dataset.key = key;
+  b.onclick = () => { if (!busy) selectTool(key); };
+  $('tools').append(b);
+}
+function selectTool(key) {
+  tool = key; files = [];
+  const t = TOOLS[key];
+  document.querySelectorAll('#tools button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key));
+  ['fmtBox','qBox','dpiBox'].forEach(id => $(id).hidden = !t.opts.includes(id));
+  $('file').accept = t.accept;
+  $('file').value = '';
+  $('hint').textContent = t.accept === PDF ? 'ملفات PDF' : t.accept === IMG ? 'صور PNG / JPG / WEBP / GIF / BMP' : 'أي نوع ملفات';
+  $('go').disabled = true;
+  $('status').textContent = '';
+  clearOutput();
+}
+function setFiles(list) {
+  if (busy) return;
+  const accept = TOOLS[tool].accept;
+  files = [...list].filter(f =>
+    !accept || (accept === PDF ? /\.pdf$/i.test(f.name) : accept.split(',').includes(f.type)));
+  clearOutput();
+  $('go').disabled = !files.length;
+  $('status').textContent = files.length
+    ? files.map(f => `${f.name} (${size(f.size)})`).join('\n')
+    : 'ما فيه ملف مناسب لهذي الأداة.';
+}
+$('file').onchange = e => setFiles(e.target.files);
+$('q').oninput = e => $('qv').textContent = e.target.value + '%';
+['dragover','dragleave','drop'].forEach(ev => $('drop').addEventListener(ev, e => {
+  e.preventDefault();
+  $('drop').classList.toggle('over', ev === 'dragover');
+  if (ev === 'drop') setFiles(e.dataTransfer.files);
+}));
+['dragover','drop'].forEach(ev => window.addEventListener(ev, e => e.preventDefault()));
+
+$('go').onclick = async () => {
+  busy = true; $('go').disabled = true; clearOutput();
+  try {
+    say('جاري المعالجة…');
+    const note = await TOOLS[tool].run();
+    say(note || 'خلصنا ✔ اضغط على الملف لتنزيله.');
+  } catch (err) {
+    console.error(err);
+    say(err.name === 'PasswordException' || /encrypted/i.test(err.message)
+      ? 'الملف محمي بكلمة مرور.' : 'صار خطأ: ' + err.message);
+  }
+  busy = false; $('go').disabled = false;
+};
+
+/* ---------- أدوات مساعدة ---------- */
+function say(msg) { $('status').textContent = msg; }
+function size(n) { return n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB'; }
+const base = name => name.replace(/\.[^.]+$/, '');
+const quality = () => $('q').value / 100;
+const scaleDpi = () => Number($('dpi').value) / 72;
+function clearOutput() { urls.forEach(URL.revokeObjectURL); urls = []; $('out').innerHTML = ''; }
+function save(data, name, type) {
+  const blob = data instanceof Blob ? data : new Blob([data], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  urls.push(a.href);
+  a.download = name;
+  a.textContent = `⬇ ${name} — ${size(blob.size)}`;
+  $('out').append(a);
+}
+// يمنع تكرار الأسماء داخل ملف ZIP
+function unique(zip, name) {
+  let n = name, i = 2;
+  while (zip.file(n)) n = name.replace(/(\.[^.]*)?$/, `-${i++}$1`);
+  return n;
+}
+function toBlob(canvas, fmt) {
+  const type = {jpg:'image/jpeg', png:'image/png', webp:'image/webp'}[fmt];
+  return new Promise((ok, fail) => canvas.toBlob(b =>
+    b && b.type === type ? ok(b) : fail(new Error('المتصفح ما يدعم حفظ صيغة ' + fmt.toUpperCase())), type, quality()));
+}
+
+/* يمر على صفحات PDF وحدة وحدة */
+async function eachPage(file, fn) {
+  const task = pdfjsLib.getDocument({
+    data: await file.arrayBuffer(),
+    isEvalSupported: false,
+    cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
+    cMapPacked: true
+  });
+  try {
+    const doc = await task.promise;
+    for (let i = 1; i <= doc.numPages; i++) {
+      say(`${file.name}: صفحة ${i} من ${doc.numPages}`);
+      const page = await doc.getPage(i);
+      await fn(page, i, doc.numPages);
+      page.cleanup();
+    }
+  } finally {
+    await task.destroy();
+  }
+}
+async function renderPage(page) {
+  const one = page.getViewport({scale:1});
+  // حد أقصى للأبعاد عشان ما ينهار المتصفح مع الصفحات الكبيرة
+  const scale = Math.min(scaleDpi(), 4096 / Math.max(one.width, one.height));
+  const vp = page.getViewport({scale});
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(vp.width);
+  canvas.height = Math.ceil(vp.height);
+  await page.render({canvasContext: canvas.getContext('2d'), viewport: vp, background: '#fff'}).promise;
+  return {canvas, width: one.width, height: one.height}; // المقاس بالنقاط
+}
+async function imageToCanvas(file, whiteBg) {
+  const bmp = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = bmp.width; canvas.height = bmp.height;
+  const ctx = canvas.getContext('2d');
+  if (whiteBg) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, bmp.width, bmp.height); }
+  ctx.drawImage(bmp, 0, 0);
+  bmp.close();
+  return canvas;
+}
+
+/* ---------- التحويلات ---------- */
+async function pdfToPpt() {
+  for (const file of files) {
+    const pptx = new PptxGenJS();
+    let W, H;
+    await eachPage(file, async (page, i) => {
+      const {canvas, width, height} = await renderPage(page);
+      if (i === 1) {
+        // PowerPoint يقبل من 1 إلى 56 إنش
+        const k = Math.min(1, 56 / (Math.max(width, height) / 72));
+        W = width / 72 * k; H = height / 72 * k;
+        pptx.defineLayout({name:'PDF', width:W, height:H});
+        pptx.layout = 'PDF';
+      }
+      const fit = Math.min(W / width, H / height);
+      const w = width * fit, h = height * fit;
+      pptx.addSlide().addImage({data: canvas.toDataURL('image/jpeg', 0.92), x:(W - w) / 2, y:(H - h) / 2, w, h});
+    });
+    save(await pptx.write({outputType:'blob'}), base(file.name) + '.pptx');
+  }
+}
+
+async function pdfToImages() {
+  const fmt = $('fmt').value;
+  for (const file of files) {
+    const zip = new JSZip();
+    await eachPage(file, async (page, i) => {
+      const {canvas} = await renderPage(page);
+      zip.file(`page-${String(i).padStart(3, '0')}.${fmt}`, await toBlob(canvas, fmt));
+    });
+    save(await zip.generateAsync({type:'blob'}), base(file.name) + '-images.zip');
+  }
+}
+
+async function pdfToText() {
+  let empty = 0;
+  for (const file of files) {
+    let text = '', found = false;
+    await eachPage(file, async (page, i) => {
+      const content = await page.getTextContent();
+      const s = content.items.map(it => it.str + (it.hasEOL ? '\n' : '')).join('');
+      if (s.trim()) found = true;
+      text += `--- صفحة ${i} ---\n${s}\n\n`;
+    });
+    if (found) save('\ufeff' + text, base(file.name) + '.txt', 'text/plain;charset=utf-8');
+    else empty++;
+  }
+  if (empty) return `${empty} ملف ما فيه نص (غالباً ممسوح ضوئياً كصور).`;
+}
+
+async function imagesToPdf() {
+  const pdf = await PDFLib.PDFDocument.create();
+  for (const [i, file] of files.entries()) {
+    say(`صورة ${i + 1} من ${files.length}`);
+    const canvas = await imageToCanvas(file, true);
+    const jpg = await (await toBlob(canvas, 'jpg')).arrayBuffer();
+    const img = await pdf.embedJpg(jpg);
+    const k = Math.min(1, 842 / Math.max(img.width, img.height)); // أطول ضلع بحجم A4
+    const w = img.width * k, h = img.height * k;
+    pdf.addPage([w, h]).drawImage(img, {x:0, y:0, width:w, height:h});
+  }
+  save(await pdf.save(), 'images.pdf', 'application/pdf');
+}
+
+async function convertImages() {
+  const fmt = $('fmt').value;
+  let before = 0, after = 0;
+  const zip = new JSZip();
+  for (const [i, file] of files.entries()) {
+    say(`صورة ${i + 1} من ${files.length}`);
+    const blob = await toBlob(await imageToCanvas(file, fmt === 'jpg'), fmt);
+    before += file.size; after += blob.size;
+    const name = `${base(file.name)}.${fmt}`;
+    if (files.length === 1) save(blob, name);
+    else zip.file(unique(zip, name), blob);
+  }
+  if (files.length > 1) save(await zip.generateAsync({type:'blob'}), 'images.zip');
+  return `الحجم قبل: ${size(before)} — بعد: ${size(after)}` +
+    (after >= before ? '\nما صغر الحجم. جرب JPG أو WEBP بجودة أقل.' : '');
+}
+
+async function compressPdf() {
+  const notes = [];
+  for (const file of files) {
+    const out = await PDFLib.PDFDocument.create();
+    await eachPage(file, async page => {
+      const {canvas, width, height} = await renderPage(page);
+      const img = await out.embedJpg(await (await toBlob(canvas, 'jpg')).arrayBuffer());
+      out.addPage([width, height]).drawImage(img, {x:0, y:0, width, height});
+    });
+    const bytes = await out.save();
+    if (bytes.length < file.size) {
+      save(bytes, base(file.name) + '-compressed.pdf', 'application/pdf');
+      notes.push(`${file.name}: صغر بنسبة ${Math.round((1 - bytes.length / file.size) * 100)}%`);
+    } else {
+      notes.push(`${file.name}: ما قدرنا نصغره بهالإعدادات، خلك على الأصلي أو قلل الجودة والدقة.`);
+    }
+  }
+  return notes.join('\n');
+}
+
+async function mergePdf() {
+  if (files.length < 2) return 'اختر ملفين أو أكثر مرة وحدة.';
+  const out = await PDFLib.PDFDocument.create();
+  for (const file of files) {
+    const src = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+    (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p));
+  }
+  save(await out.save(), 'merged.pdf', 'application/pdf');
+}
+
+async function zipFiles() {
+  const zip = new JSZip();
+  files.forEach(f => zip.file(unique(zip, f.name), f));
+  save(await zip.generateAsync({type:'blob', compression:'DEFLATE', compressionOptions:{level:9}},
+    m => say(`جاري الضغط ${Math.round(m.percent)}%`)), 'files.zip');
+}
+
+selectTool(tool);
+</script>
+</body>
+</html>
