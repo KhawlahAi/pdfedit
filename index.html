@@ -2,322 +2,800 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>محوّل الملفات</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src data: blob: https://cdn.jsdelivr.net; frame-src 'self'">
+<title>ملفاتي</title>
 <style>
-:root{--bg:#0f1720;--card:#17222e;--line:#2b3b4c;--text:#e8eef4;--mute:#93a4b5;--accent:#2dd4bf}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
-main{max-width:760px;margin:auto;padding:32px 16px}
-h1{margin:0;text-align:center}
-p.sub{color:var(--mute);text-align:center;margin:8px 0 24px}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px}
-button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-#drop{display:block;margin:20px 0;padding:44px 16px;border:2px dashed var(--line);border-radius:16px;text-align:center;cursor:pointer}
-#drop.over,#drop:focus-within{border-color:var(--accent)}
+:root{--bg:#f2f2f7;--card:#fff;--text:#111;--mute:#8a8a8e;--line:#e3e3e8;--blue:#007aff;--fill:#e9e9ee}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--mute:#98989f;--line:#303033;--blue:#0a84ff;--fill:#2c2c2e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,sans-serif}
+main{max-width:720px;margin:auto;padding:24px 16px 60px}
+h1{font-size:32px;margin:8px 0 4px}h2{font-size:13px;color:var(--mute);font-weight:600;margin:22px 14px 6px}
+.sub{color:var(--mute);margin:0 0 14px}
+input,select,button{font:inherit;color:inherit}
+input[type=text],input[type=password],input[type=search],select{width:100%;border:0;border-radius:12px;background:var(--fill);padding:10px 14px}
+button{border:0;border-radius:12px;background:var(--fill);padding:9px 16px;cursor:pointer}
+button:disabled{opacity:.4}
+.group{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;background:none;border-radius:0;text-align:start;padding:11px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row:active{background:var(--fill)}
+.ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;flex:none;direction:ltr}
+.row b{font-weight:500;flex:1}.row i{color:var(--mute);font-style:normal}
+#back{background:none;color:var(--blue);padding:0}
+#drop{display:block;background:var(--card);border-radius:18px;padding:36px 16px;text-align:center;cursor:pointer;border:2px dashed transparent}
+#drop.over,#drop:focus-within{border-color:var(--blue)}
+#drop strong{color:var(--blue)}#drop small{display:block;color:var(--mute)}
 #file{position:absolute;opacity:0;width:1px;height:1px}
-.opts{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;align-items:center}
-select{font:inherit;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
-#go{width:100%;background:var(--accent);color:#04201d;font-weight:700;border:0}
-button:disabled{opacity:.45;cursor:default}
-#status{color:var(--mute);min-height:1.7em;white-space:pre-line}
-#out a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:8px;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-top:12px;display:grid;gap:12px}
+.card:empty{display:none}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}label.f>*{color:var(--text)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+#go{width:100%;background:var(--blue);color:#fff;font-weight:600;padding:13px;margin-top:14px}
+#status{color:var(--mute);text-align:center;white-space:pre-line;min-height:1.6em}
+#out a{display:block;background:var(--card);border-radius:14px;padding:13px;margin-top:8px;color:var(--blue);text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;direction:ltr}
+.thumb{background:var(--fill);border-radius:12px;padding:8px;text-align:center}
+.thumb .pv{height:130px;display:grid;place-items:center;overflow:hidden}
+.thumb canvas{max-width:90px;max-height:110px;transition:transform .2s;box-shadow:0 1px 4px #0004}
+.thumb.gone{opacity:.3}.thumb button{padding:2px 9px;background:var(--card)}
+#stage{position:relative;direction:ltr;margin:auto;width:fit-content;max-width:100%}
+#stage>canvas{max-width:100%;display:block;box-shadow:0 1px 8px #0003}
+#layer{position:absolute;inset:0;cursor:crosshair}#layer.drag{touch-action:none}
+#layer>*{position:absolute;pointer-events:none}
+#pad{width:100%;height:150px;background:#fff;border-radius:12px;touch-action:none;border:1px solid var(--line)}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <h1>محوّل الملفات</h1>
-  <p class="sub">حوّل واضغط ملفاتك داخل المتصفح. ملفاتك ما تنرفع لأي سيرفر.</p>
-  <div class="tools" id="tools"></div>
-
-  <label id="drop">
-    <strong>اسحب الملفات هنا أو اضغط للاختيار</strong><br>
-    <span id="hint"></span>
-    <input type="file" id="file" multiple>
-  </label>
-
-  <div class="opts">
-    <label id="fmtBox">الصيغة
-      <select id="fmt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option></select>
-    </label>
-    <label id="qBox">الجودة <input type="range" id="q" min="20" max="95" value="70"> <span id="qv">70%</span></label>
-    <label id="dpiBox">الدقة
-      <select id="dpi"><option value="96">عادية (96)</option><option value="150" selected>جيدة (150)</option><option value="220">عالية (220)</option></select>
-    </label>
-  </div>
-
-  <button id="go" disabled>ابدأ</button>
-  <p id="status" role="status"></p>
-  <div id="out"></div>
+  <section id="home">
+    <h1>ملفاتي</h1>
+    <p class="sub">أدوات الملفات داخل متصفحك. ما ينرفع شي لأي سيرفر.</p>
+    <input type="search" id="search" placeholder="بحث" aria-label="بحث">
+    <div id="list"></div>
+  </section>
+  <section id="view" hidden>
+    <button id="back">‹ الرئيسية</button>
+    <h1 id="title"></h1>
+    <p class="sub" id="note"></p>
+    <label id="drop"><strong id="pick">اختر ملف</strong><small id="hint"></small><input type="file" id="file"></label>
+    <div class="card" id="opts"></div>
+    <div class="card" id="work"></div>
+    <button id="go" disabled>ابدأ</button>
+    <p id="status" role="status"></p>
+    <div id="out"></div>
+  </section>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script>
-const $ = id => document.getElementById(id);
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-const PDF = '.pdf', IMG = 'image/png,image/jpeg,image/webp,image/gif,image/bmp';
-const TOOLS = {
-  pdf2ppt:  {name:'PDF إلى PowerPoint', accept:PDF, opts:['dpiBox'], run:pdfToPpt},
-  pdf2img:  {name:'PDF إلى صور', accept:PDF, opts:['fmtBox','dpiBox','qBox'], run:pdfToImages},
-  pdf2txt:  {name:'PDF إلى نص', accept:PDF, opts:[], run:pdfToText},
-  img2pdf:  {name:'صور إلى PDF', accept:IMG, opts:['qBox'], run:imagesToPdf},
-  img2img:  {name:'تحويل وضغط الصور', accept:IMG, opts:['fmtBox','qBox'], run:convertImages},
-  compress: {name:'ضغط PDF', accept:PDF, opts:['qBox','dpiBox'], run:compressPdf},
-  merge:    {name:'دمج ملفات PDF', accept:PDF, opts:[], run:mergePdf},
-  zip:      {name:'ضغط ملفات ZIP', accept:'', opts:[], run:zipFiles}
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const CDN = 'https://cdn.jsdelivr.net/npm/';
+const LIB = {
+  pdfjs:'pdfjs-dist@3.11.174/build/pdf.min.js', pdflib:'pdf-lib@1.17.1/dist/pdf-lib.min.js',
+  zip:'jszip@3.10.1/dist/jszip.min.js', pptx:'pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
+  ocr:'tesseract.js@5.1.1/dist/tesseract.min.js', docx:'docx@8.5.0/build/index.umd.js',
+  mammoth:'mammoth@1.8.0/mammoth.browser.min.js', excel:'exceljs@4.4.0/dist/exceljs.min.js',
+  h2c:'html2canvas@1.4.1/dist/html2canvas.min.js', purify:'dompurify@3.2.6/dist/purify.min.js'
 };
-
-let tool = 'pdf2ppt', files = [], busy = false, urls = [];
-
-/* ---------- الواجهة ---------- */
-for (const [key, t] of Object.entries(TOOLS)) {
-  const b = document.createElement('button');
-  b.textContent = t.name;
-  b.dataset.key = key;
-  b.onclick = () => { if (!busy) selectTool(key); };
-  $('tools').append(b);
+const loaded = {};
+function need(...names) {   // تحميل المكتبة وقت الحاجة فقط
+  return Promise.all(names.map(n => loaded[n] ||= new Promise((ok, fail) => {
+    const s = el('script', {src: CDN + LIB[n]});
+    s.onload = () => {
+      if (n === 'pdfjs') pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + 'pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      ok();
+    };
+    s.onerror = () => { delete loaded[n]; s.remove(); fail(new Error('تعذر تحميل المكتبة، تأكد من الإنترنت.')); };
+    document.head.append(s);
+  })));
 }
-function selectTool(key) {
-  tool = key; files = [];
-  const t = TOOLS[key];
-  document.querySelectorAll('#tools button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key));
-  ['fmtBox','qBox','dpiBox'].forEach(id => $(id).hidden = !t.opts.includes(id));
-  $('file').accept = t.accept;
-  $('file').value = '';
-  $('hint').textContent = t.accept === PDF ? 'ملفات PDF' : t.accept === IMG ? 'صور PNG / JPG / WEBP / GIF / BMP' : 'أي نوع ملفات';
-  $('go').disabled = true;
-  $('status').textContent = '';
-  clearOutput();
-}
-function setFiles(list) {
-  if (busy) return;
-  const accept = TOOLS[tool].accept;
-  files = [...list].filter(f =>
-    !accept || (accept === PDF ? /\.pdf$/i.test(f.name) : accept.split(',').includes(f.type)));
-  clearOutput();
-  $('go').disabled = !files.length;
-  $('status').textContent = files.length
-    ? files.map(f => `${f.name} (${size(f.size)})`).join('\n')
-    : 'ما فيه ملف مناسب لهذي الأداة.';
-}
-$('file').onchange = e => setFiles(e.target.files);
-$('q').oninput = e => $('qv').textContent = e.target.value + '%';
-['dragover','dragleave','drop'].forEach(ev => $('drop').addEventListener(ev, e => {
-  e.preventDefault();
-  $('drop').classList.toggle('over', ev === 'dragover');
-  if (ev === 'drop') setFiles(e.dataTransfer.files);
-}));
-['dragover','drop'].forEach(ev => window.addEventListener(ev, e => e.preventDefault()));
 
-$('go').onclick = async () => {
-  busy = true; $('go').disabled = true; clearOutput();
-  try {
-    say('جاري المعالجة…');
-    const note = await TOOLS[tool].run();
-    say(note || 'خلصنا ✔ اضغط على الملف لتنزيله.');
-  } catch (err) {
-    console.error(err);
-    say(err.name === 'PasswordException' || /encrypted/i.test(err.message)
-      ? 'الملف محمي بكلمة مرور.' : 'صار خطأ: ' + err.message);
-  }
-  busy = false; $('go').disabled = false;
-};
-
-/* ---------- أدوات مساعدة ---------- */
-function say(msg) { $('status').textContent = msg; }
-function size(n) { return n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB'; }
-const base = name => name.replace(/\.[^.]+$/, '');
-const quality = () => $('q').value / 100;
-const scaleDpi = () => Number($('dpi').value) / 72;
-function clearOutput() { urls.forEach(URL.revokeObjectURL); urls = []; $('out').innerHTML = ''; }
+/* ---------- عام ---------- */
+let tool, files = [], state = {}, busy = false, urls = [], session = 0;
+const say = m => $('#status').textContent = m || '';
+const size = n => n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
+const base = n => n.replace(/\.[^.]+$/, '');
+const val = id => $('#o_' + id).value;
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const xmlSafe = s => s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, '');
+function clearOut() { urls.forEach(URL.revokeObjectURL); urls = []; $('#out').replaceChildren(); }
 function save(data, name, type) {
-  const blob = data instanceof Blob ? data : new Blob([data], {type});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  urls.push(a.href);
-  a.download = name;
-  a.textContent = `⬇ ${name} — ${size(blob.size)}`;
-  $('out').append(a);
+  const blob = data instanceof Blob ? data : new Blob([data], {type: type || (name.endsWith('.pdf') ? 'application/pdf' : '')});
+  const url = URL.createObjectURL(blob); urls.push(url);
+  $('#out').append(el('a', {href:url, download:name, textContent:`⬇︎ ${name} · ${size(blob.size)}`}));
 }
-// يمنع تكرار الأسماء داخل ملف ZIP
-function unique(zip, name) {
-  let n = name, i = 2;
-  while (zip.file(n)) n = name.replace(/(\.[^.]*)?$/, `-${i++}$1`);
-  return n;
-}
-function toBlob(canvas, fmt) {
-  const type = {jpg:'image/jpeg', png:'image/png', webp:'image/webp'}[fmt];
-  return new Promise((ok, fail) => canvas.toBlob(b =>
-    b && b.type === type ? ok(b) : fail(new Error('المتصفح ما يدعم حفظ صيغة ' + fmt.toUpperCase())), type, quality()));
+const toBlob = (c, type = 'image/png', q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('تعذر إنشاء الصورة (قد تكون كبيرة جداً)')), type, q));
+const bytesOf = async (c, type, q) => new Uint8Array(await (await toBlob(c, type, q)).arrayBuffer());
+function canvasOf(w, h, fill) {
+  const c = el('canvas', {width: Math.ceil(w), height: Math.ceil(h)});
+  if (fill) { const x = c.getContext('2d'); x.fillStyle = fill; x.fillRect(0, 0, c.width, c.height); }
+  return c;
 }
 
-/* يمر على صفحات PDF وحدة وحدة */
-async function eachPage(file, fn) {
-  const task = pdfjsLib.getDocument({
-    data: await file.arrayBuffer(),
-    isEvalSupported: false,
-    cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
-    cMapPacked: true
-  });
+/* ---------- PDF ---------- */
+async function openPdf(file, password) {
+  await need('pdfjs');
+  const task = pdfjsLib.getDocument({data: await file.arrayBuffer(), password, isEvalSupported:false,
+    cMapUrl: CDN + 'pdfjs-dist@3.11.174/cmaps/', cMapPacked:true,
+    standardFontDataUrl: CDN + 'pdfjs-dist@3.11.174/standard_fonts/'});
+  try { const doc = await task.promise; doc.close = () => task.destroy(); return doc; }
+  catch (e) { task.destroy(); throw e; }
+}
+async function render(page, dpi = 150) {
+  const one = page.getViewport({scale:1});
+  const scale = Math.min(dpi / 72, 4096 / Math.max(one.width, one.height));
+  const vp = page.getViewport({scale}), c = canvasOf(vp.width, vp.height);
+  await page.render({canvasContext: c.getContext('2d'), viewport: vp, background:'#fff'}).promise;
+  return c;
+}
+async function eachPage(file, fn, password) {
+  const doc = await openPdf(file, password);
   try {
-    const doc = await task.promise;
     for (let i = 1; i <= doc.numPages; i++) {
-      say(`${file.name}: صفحة ${i} من ${doc.numPages}`);
+      say(`صفحة ${i} من ${doc.numPages}`);
       const page = await doc.getPage(i);
       await fn(page, i, doc.numPages);
       page.cleanup();
     }
-  } finally {
-    await task.destroy();
-  }
+  } finally { await doc.close(); }
 }
-async function renderPage(page) {
-  const one = page.getViewport({scale:1});
-  // حد أقصى للأبعاد عشان ما ينهار المتصفح مع الصفحات الكبيرة
-  const scale = Math.min(scaleDpi(), 4096 / Math.max(one.width, one.height));
-  const vp = page.getViewport({scale});
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil(vp.width);
-  canvas.height = Math.ceil(vp.height);
-  await page.render({canvasContext: canvas.getContext('2d'), viewport: vp, background: '#fff'}).promise;
-  return {canvas, width: one.width, height: one.height}; // المقاس بالنقاط
+async function loadLib(file) {
+  await need('pdflib');
+  return PDFLib.PDFDocument.load(await file.arrayBuffer());
 }
-async function imageToCanvas(file, whiteBg) {
-  const bmp = await createImageBitmap(file);
-  const canvas = document.createElement('canvas');
-  canvas.width = bmp.width; canvas.height = bmp.height;
-  const ctx = canvas.getContext('2d');
-  if (whiteBg) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, bmp.width, bmp.height); }
-  ctx.drawImage(bmp, 0, 0);
-  bmp.close();
-  return canvas;
-}
-
-/* ---------- التحويلات ---------- */
-async function pdfToPpt() {
-  for (const file of files) {
-    const pptx = new PptxGenJS();
-    let W, H;
-    await eachPage(file, async (page, i) => {
-      const {canvas, width, height} = await renderPage(page);
-      if (i === 1) {
-        // PowerPoint يقبل من 1 إلى 56 إنش
-        const k = Math.min(1, 56 / (Math.max(width, height) / 72));
-        W = width / 72 * k; H = height / 72 * k;
-        pptx.defineLayout({name:'PDF', width:W, height:H});
-        pptx.layout = 'PDF';
-      }
-      const fit = Math.min(W / width, H / height);
-      const w = width * fit, h = height * fit;
-      pptx.addSlide().addImage({data: canvas.toDataURL('image/jpeg', 0.92), x:(W - w) / 2, y:(H - h) / 2, w, h});
-    });
-    save(await pptx.write({outputType:'blob'}), base(file.name) + '.pptx');
-  }
-}
-
-async function pdfToImages() {
-  const fmt = $('fmt').value;
-  for (const file of files) {
-    const zip = new JSZip();
-    await eachPage(file, async (page, i) => {
-      const {canvas} = await renderPage(page);
-      zip.file(`page-${String(i).padStart(3, '0')}.${fmt}`, await toBlob(canvas, fmt));
-    });
-    save(await zip.generateAsync({type:'blob'}), base(file.name) + '-images.zip');
-  }
-}
-
-async function pdfToText() {
-  let empty = 0;
-  for (const file of files) {
-    let text = '', found = false;
-    await eachPage(file, async (page, i) => {
-      const content = await page.getTextContent();
-      const s = content.items.map(it => it.str + (it.hasEOL ? '\n' : '')).join('');
-      if (s.trim()) found = true;
-      text += `--- صفحة ${i} ---\n${s}\n\n`;
-    });
-    if (found) save('\ufeff' + text, base(file.name) + '.txt', 'text/plain;charset=utf-8');
-    else empty++;
-  }
-  if (empty) return `${empty} ملف ما فيه نص (غالباً ممسوح ضوئياً كصور).`;
-}
-
-async function imagesToPdf() {
-  const pdf = await PDFLib.PDFDocument.create();
-  for (const [i, file] of files.entries()) {
-    say(`صورة ${i + 1} من ${files.length}`);
-    const canvas = await imageToCanvas(file, true);
-    const jpg = await (await toBlob(canvas, 'jpg')).arrayBuffer();
-    const img = await pdf.embedJpg(jpg);
-    const k = Math.min(1, 842 / Math.max(img.width, img.height)); // أطول ضلع بحجم A4
-    const w = img.width * k, h = img.height * k;
-    pdf.addPage([w, h]).drawImage(img, {x:0, y:0, width:w, height:h});
-  }
-  save(await pdf.save(), 'images.pdf', 'application/pdf');
-}
-
-async function convertImages() {
-  const fmt = $('fmt').value;
-  let before = 0, after = 0;
-  const zip = new JSZip();
-  for (const [i, file] of files.entries()) {
-    say(`صورة ${i + 1} من ${files.length}`);
-    const blob = await toBlob(await imageToCanvas(file, fmt === 'jpg'), fmt);
-    before += file.size; after += blob.size;
-    const name = `${base(file.name)}.${fmt}`;
-    if (files.length === 1) save(blob, name);
-    else zip.file(unique(zip, name), blob);
-  }
-  if (files.length > 1) save(await zip.generateAsync({type:'blob'}), 'images.zip');
-  return `الحجم قبل: ${size(before)} — بعد: ${size(after)}` +
-    (after >= before ? '\nما صغر الحجم. جرب JPG أو WEBP بجودة أقل.' : '');
-}
-
-async function compressPdf() {
-  const notes = [];
-  for (const file of files) {
-    const out = await PDFLib.PDFDocument.create();
-    await eachPage(file, async page => {
-      const {canvas, width, height} = await renderPage(page);
-      const img = await out.embedJpg(await (await toBlob(canvas, 'jpg')).arrayBuffer());
-      out.addPage([width, height]).drawImage(img, {x:0, y:0, width, height});
-    });
-    const bytes = await out.save();
-    if (bytes.length < file.size) {
-      save(bytes, base(file.name) + '-compressed.pdf', 'application/pdf');
-      notes.push(`${file.name}: صغر بنسبة ${Math.round((1 - bytes.length / file.size) * 100)}%`);
-    } else {
-      notes.push(`${file.name}: ما قدرنا نصغره بهالإعدادات، خلك على الأصلي أو قلل الجودة والدقة.`);
-    }
-  }
-  return notes.join('\n');
-}
-
-async function mergePdf() {
-  if (files.length < 2) return 'اختر ملفين أو أكثر مرة وحدة.';
+// يبني PDF من صور الصفحات (يحذف النص المخفي والبيانات الأصلية)
+async function rasterPdf(file, {dpi = 150, q = .85, password, paint} = {}) {
+  await need('pdflib');
   const out = await PDFLib.PDFDocument.create();
-  for (const file of files) {
-    const src = await PDFLib.PDFDocument.load(await file.arrayBuffer());
-    (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p));
+  await eachPage(file, async (page, i) => {
+    const c = await render(page, dpi), v = page.getViewport({scale:1});
+    paint?.(c.getContext('2d'), i, c.width / v.width);
+    const img = await out.embedJpg(await bytesOf(c, 'image/jpeg', q));
+    out.addPage([v.width, v.height]).drawImage(img, {x:0, y:0, width:v.width, height:v.height});
+  }, password);
+  return out.save();
+}
+// يضع صورة على الصفحة بإحداثيات العرض (أعلى يسار) مع مراعاة التدوير
+async function stamp(out, i, vp, canvas, x, y, w, h, opacity = 1) {
+  const page = out.getPage(i);
+  const img = await out.embedPng(await bytesOf(canvas));
+  const [px, py] = vp.convertToPdfPoint(x, y + h);
+  page.drawImage(img, {x:px, y:py, width:w, height:h, rotate:PDFLib.degrees(vp.rotation), opacity});
+}
+function textCanvas(text, color = '#111') {
+  const font = '96px -apple-system,"Segoe UI",Tahoma,sans-serif';
+  const m = canvasOf(1, 1).getContext('2d'); m.font = font;
+  const c = canvasOf(m.measureText(text).width + 24, 140), x = c.getContext('2d');
+  x.font = font; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.direction = /[\u0591-\u08FF]/.test(text) ? 'rtl' : 'ltr';
+  x.fillText(text, c.width / 2, 70);
+  return c;
+}
+// أسطر النص مع تقسيمها لخلايا حسب الفراغات
+async function pageLines(page) {
+  const {items} = await page.getTextContent();
+  const rows = [];
+  for (const it of items.filter(t => t.str.trim()).sort((a, b) => b.transform[5] - a.transform[5])) {
+    const y = it.transform[5], last = rows.at(-1);
+    if (last && Math.abs(last.y - y) < Math.max(3, it.height * .5)) last.items.push(it);
+    else rows.push({y, items:[it]});
   }
-  save(await out.save(), 'merged.pdf', 'application/pdf');
+  return rows.map(r => {
+    const rtl = r.items.filter(t => t.dir === 'rtl').length > r.items.length / 2;
+    r.items.sort((a, b) => rtl ? b.transform[4] - a.transform[4] : a.transform[4] - b.transform[4]);
+    const cells = []; let prev;
+    for (const t of r.items) {
+      const x = t.transform[4];
+      const gap = prev ? (rtl ? prev.transform[4] - (x + t.width) : x - (prev.transform[4] + prev.width)) : 0;
+      if (!prev || gap > Math.max(10, t.height * 1.2)) cells.push({x, text:t.str});
+      else cells.at(-1).text += (gap > t.height * .2 ? ' ' : '') + t.str;
+      prev = t;
+    }
+    cells.forEach(c => c.text = xmlSafe(c.text.normalize('NFKC').trim()));
+    return {rtl, cells, text: cells.map(c => c.text).join('  ')};
+  });
+}
+async function textPages(file) {
+  const pages = [];
+  await eachPage(file, async p => pages.push(await pageLines(p)));
+  if (!pages.some(p => p.length)) throw new Error('الملف ما فيه نص (غالباً ممسوح ضوئياً). جرّب أداة OCR.');
+  return pages;
+}
+function parsePages(str, max) {
+  const groups = str.split(/[,،]/).map(s => s.trim()).filter(Boolean).map(part => {
+    const m = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    const a = m && +m[1], b = m && +(m[2] || m[1]);
+    if (!m || a < 1 || b > max || a > b) throw new Error(`نطاق غير صحيح: ${part} (عدد الصفحات ${max})`);
+    return Array.from({length: b - a + 1}, (_, k) => a - 1 + k);
+  });
+  return groups.length ? groups : Array.from({length:max}, (_, i) => [i]);
 }
 
-async function zipFiles() {
-  const zip = new JSZip();
-  files.forEach(f => zip.file(unique(zip, f.name), f));
-  save(await zip.generateAsync({type:'blob', compression:'DEFLATE', compressionOptions:{level:9}},
-    m => say(`جاري الضغط ${Math.round(m.percent)}%`)), 'files.zip');
+/* ---------- HTML إلى PDF ---------- */
+async function htmlToPdf(parts, name) {
+  await need('h2c', 'purify', 'pdflib');
+  const out = await PDFLib.PDFDocument.create();
+  for (const [n, html] of parts.entries()) {
+    say(`تجهيز ${n + 1} من ${parts.length}`);
+    const clean = DOMPurify.sanitize(html, {WHOLE_DOCUMENT:true, ADD_TAGS:['style'],
+      FORBID_TAGS:['iframe','object','embed','form','link','meta','base'], ALLOWED_URI_REGEXP:/^(data:|#)/i});
+    const frame = el('iframe', {sandbox:'allow-same-origin'});
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';
+    const ready = new Promise(ok => frame.onload = ok);
+    const css = '<style>body{font-family:Arial,Tahoma,sans-serif;margin:0;padding:48px;background:#fff;color:#000;overflow-wrap:break-word}img{max-width:100%}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #bbb;padding:4px 8px}</style>';
+    frame.srcdoc = '<!doctype html>' + clean.replace(/<body/i, m => css + m);
+    document.body.append(frame);
+    try {
+      await ready;
+      const d = frame.contentDocument;
+      await Promise.all([...d.images].map(i => i.decode().catch(() => {})));
+      const W = Math.max(794, d.body.scrollWidth), H = d.body.scrollHeight, PH = Math.floor(W * 842 / 595);
+      frame.style.width = W + 'px'; frame.style.height = H + 'px';
+      // مواضع القص: نهاية السطور والعناصر حتى ما ينقص النص
+      const cuts = [...d.querySelectorAll('p,li,tr,h1,h2,h3,h4,h5,h6,img,pre,div')].map(e => e.getBoundingClientRect().bottom);
+      for (let y = 0; y < H;) {
+        let end = Math.min(y + PH, H);
+        if (end < H) end = Math.max(...cuts.filter(c => c > y + PH * .5 && c <= end), 0) || end;
+        const h = Math.ceil(end - y);
+        const c = await html2canvas(d.body, {y, height:h, width:W, windowWidth:W, windowHeight:H, scale:1.6, backgroundColor:'#fff', logging:false});
+        const img = await out.embedJpg(await bytesOf(c, 'image/jpeg', .9));
+        const pw = 595 * W / 794, k = pw / W;
+        const ph = PH * k;
+        out.addPage([pw, ph]).drawImage(img, {x:0, y:ph - h * k, width:pw, height:h * k});
+        y += h;
+      }
+    } finally { frame.remove(); }
+  }
+  save(await out.save(), name + '.pdf');
 }
 
-selectTool(tool);
+/* ---------- ملفات Office و EPUB ---------- */
+const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+const tags = (node, name) => [...node.getElementsByTagNameNS('*', name)];
+const joinPath = (from, rel) => decodeURIComponent(new URL(rel, 'http://z/' + from).pathname.slice(1));
+const MIME = {png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', gif:'image/gif', svg:'image/svg+xml', webp:'image/webp', bmp:'image/bmp'};
+async function dataUrl(zip, path) {
+  const f = zip.file(path), type = MIME[path.split('.').pop().toLowerCase()];
+  return f && type ? `data:${type};base64,${await f.async('base64')}` : '';
+}
+async function rels(zip, path) {
+  const f = zip.file(path.replace(/([^/]+)$/, '_rels/$1.rels'));
+  if (!f) return {};
+  return Object.fromEntries(tags(xml(await f.async('string')), 'Relationship').map(r =>
+    [r.getAttribute('Id'), {type:r.getAttribute('Type'), path:joinPath(path, r.getAttribute('Target'))}]));
+}
+async function pptToPdf() {
+  await need('zip', 'h2c', 'pdflib');
+  const zip = await JSZip.loadAsync(files[0]);
+  const presFile = zip.file('ppt/presentation.xml');
+  if (!presFile) throw new Error('الملف ليس PPTX صالح.');
+  const pres = xml(await presFile.async('string')), map = await rels(zip, 'ppt/presentation.xml');
+  const sz = tags(pres, 'sldSz')[0], W = +sz.getAttribute('cx') / 9525, H = +sz.getAttribute('cy') / 9525;
+  const out = await PDFLib.PDFDocument.create();
+  const ids = tags(pres, 'sldId');
+  for (const [n, id] of ids.entries()) {
+    say(`شريحة ${n + 1} من ${ids.length}`);
+    const path = map[id.getAttribute('r:id')].path;
+    const slide = xml(await zip.file(path).async('string')), links = await rels(zip, path);
+    // مواضع العناصر الموروثة من قالب الشريحة
+    const layout = Object.values(links).find(r => r.type.endsWith('slideLayout'));
+    const layoutDoc = layout && xml(await zip.file(layout.path).async('string'));
+    const phKey = s => { const p = tags(s, 'ph')[0]; return p ? (p.getAttribute('idx') || p.getAttribute('type')) : null; };
+    const box = el('div');
+    box.style.cssText = `position:fixed;left:-10000px;top:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff;color:#000;font-family:Arial,Tahoma,sans-serif`;
+    let fallbackTop = 40;
+    for (const shape of tags(slide, '*').filter(e => ['sp','pic','graphicFrame'].includes(e.localName))) {
+      let off = tags(shape, 'off')[0], ext = tags(shape, 'ext').find(e => e.hasAttribute('cx'));
+      if (!off && layoutDoc) {
+        const same = tags(layoutDoc, 'sp').find(s => phKey(s) === phKey(shape));
+        if (same) { off = tags(same, 'off')[0]; ext = tags(same, 'ext').find(e => e.hasAttribute('cx')); }
+      }
+      const d = el('div');
+      const x = off ? off.getAttribute('x') / 9525 : 40, y = off ? off.getAttribute('y') / 9525 : fallbackTop;
+      const w = ext ? ext.getAttribute('cx') / 9525 : W - 80, h = ext ? ext.getAttribute('cy') / 9525 : 100;
+      if (!off) fallbackTop += 110;
+      d.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:4px`;
+      if (shape.localName === 'pic') {
+        const blip = tags(shape, 'blip')[0], rel = blip && links[blip.getAttribute('r:embed')];
+        const src = rel && await dataUrl(zip, rel.path);
+        if (!src) continue;
+        const img = el('img', {src}); img.style.cssText = 'width:100%;height:100%';
+        await img.decode().catch(() => {});
+        d.style.padding = 0; d.append(img);
+      } else if (shape.localName === 'graphicFrame') {
+        const t = el('table'); t.style.cssText = 'width:100%;border-collapse:collapse;font-size:16px';
+        for (const tr of tags(shape, 'tr')) t.append(el('tr', {}, ...tags(tr, 'tc').map(tc => {
+          const td = el('td', {dir:'auto', textContent: tags(tc, 't').map(e => e.textContent).join('')});
+          td.style.cssText = 'border:1px solid #999;padding:4px';
+          return td;
+        })));
+        d.append(t);
+      } else {
+        const title = /title/i.test(tags(shape, 'ph')[0]?.getAttribute('type') || '');
+        for (const p of tags(shape, 'p')) {
+          const line = el('div', {dir:'auto'});
+          line.style.cssText = 'min-height:1em;line-height:1.3;white-space:pre-wrap';
+          if (tags(p, 'pPr')[0]?.getAttribute('algn') === 'ctr') line.style.textAlign = 'center';
+          for (const r of tags(p, 'r')) {
+            const pr = tags(r, 'rPr')[0];
+            const span = el('span', {textContent: tags(r, 't')[0]?.textContent || ''});
+            span.style.fontSize = (pr?.getAttribute('sz') ? pr.getAttribute('sz') / 75 : title ? 44 : 24) + 'px';
+            if (pr?.getAttribute('b') === '1' || title) span.style.fontWeight = 'bold';
+            const color = pr && tags(pr, 'srgbClr')[0]?.getAttribute('val');
+            if (/^[0-9a-f]{6}$/i.test(color)) span.style.color = '#' + color;
+            line.append(span);
+          }
+          d.append(line);
+        }
+      }
+      box.append(d);
+    }
+    document.body.append(box);
+    try {
+      const c = await html2canvas(box, {scale:1.5, backgroundColor:'#fff', logging:false});
+      const img = await out.embedJpg(await bytesOf(c, 'image/jpeg', .9));
+      out.addPage([W * .75, H * .75]).drawImage(img, {x:0, y:0, width:W * .75, height:H * .75});
+    } finally { box.remove(); }
+  }
+  save(await out.save(), base(files[0].name) + '.pdf');
+}
+async function wordToPdf() {
+  await need('mammoth');
+  const {value} = await mammoth.convertToHtml({arrayBuffer: await files[0].arrayBuffer()});
+  await htmlToPdf([`<body><style>p,li,td,h1,h2,h3{unicode-bidi:plaintext;text-align:start}</style>${value.replace(/<(p|h[1-6]|li|table)\b/g, '<$1 dir="auto"')}</body>`], base(files[0].name));
+}
+async function excelToPdf() {
+  await need('excel');
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(await files[0].arrayBuffer());
+  const parts = [];
+  wb.eachSheet(ws => {
+    let rows = '';
+    ws.eachRow({includeEmpty:true}, row => {
+      let cells = '';
+      for (let c = 1; c <= ws.columnCount; c++) cells += `<td dir="auto">${esc(String(row.getCell(c).text ?? ''))}</td>`;
+      rows += `<tr>${cells}</tr>`;
+    });
+    if (rows) parts.push(`<body><h3>${esc(ws.name)}</h3><table dir="${ws.views?.[0]?.rightToLeft ? 'rtl' : 'ltr'}">${rows}</table></body>`);
+  });
+  if (!parts.length) throw new Error('الملف فاضي.');
+  await htmlToPdf(parts, base(files[0].name));
+}
+async function epubToPdf() {
+  await need('zip');
+  const zip = await JSZip.loadAsync(files[0]);
+  const read = p => { const f = zip.file(p); if (!f) throw new Error('ملف EPUB غير صالح أو محمي.'); return f.async('string'); };
+  const opfPath = tags(xml(await read('META-INF/container.xml')), 'rootfile')[0].getAttribute('full-path');
+  const opf = xml(await read(opfPath));
+  const items = Object.fromEntries(tags(opf, 'item').map(i => [i.getAttribute('id'), i.getAttribute('href')]));
+  const parts = [];
+  for (const ref of tags(opf, 'itemref')) {
+    const path = joinPath(opfPath, items[ref.getAttribute('idref')]);
+    const doc = new DOMParser().parseFromString(await read(path), 'text/html');
+    for (const img of doc.querySelectorAll('img')) img.setAttribute('src', await dataUrl(zip, joinPath(path, img.getAttribute('src') || '')));
+    const dir = doc.documentElement.getAttribute('dir') || doc.body.getAttribute('dir') || 'auto';
+    parts.push(`<body dir="${esc(dir)}">${doc.body.innerHTML}</body>`);
+  }
+  await htmlToPdf(parts, base(files[0].name));
+}
+async function pdfToEpub() {
+  const pages = await textPages(files[0]); await need('zip');
+  const zip = new JSZip(), title = esc(base(files[0].name));
+  const rtl = pages.flat().filter(l => l.rtl).length > pages.flat().length / 2;
+  const doc = body => `<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" dir="${rtl ? 'rtl' : 'ltr'}"><head><title>${title}</title></head><body>${body}</body></html>`;
+  zip.file('mimetype', 'application/epub+zip', {compression:'STORE'});
+  zip.file('META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+  pages.forEach((p, i) => zip.file(`p${i}.xhtml`, doc(p.map(l => `<p>${esc(l.text)}</p>`).join('') || '<p></p>')));
+  zip.file('nav.xhtml', doc(`<nav epub:type="toc"><ol>${pages.map((_, i) => `<li><a href="p${i}.xhtml">${i + 1}</a></li>`).join('')}</ol></nav>`));
+  zip.file('book.opf', `<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:uuid:${crypto.randomUUID()}</dc:identifier><dc:title>${title}</dc:title><dc:language>${rtl ? 'ar' : 'en'}</dc:language><meta property="dcterms:modified">${new Date().toISOString().slice(0, 19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${pages.map((_, i) => `<item id="p${i}" href="p${i}.xhtml" media-type="application/xhtml+xml"/>`).join('')}</manifest><spine page-progression-direction="${rtl ? 'rtl' : 'ltr'}">${pages.map((_, i) => `<itemref idref="p${i}"/>`).join('')}</spine></package>`);
+  save(await zip.generateAsync({type:'blob', mimeType:'application/epub+zip'}), base(files[0].name) + '.epub');
+}
+
+/* ---------- أدوات PDF ---------- */
+async function merge() {
+  if (files.length < 2) throw new Error('اختر ملفين أو أكثر.');
+  await need('pdflib');
+  const out = await PDFLib.PDFDocument.create();
+  for (const f of files) { const s = await loadLib(f); (await out.copyPages(s, s.getPageIndices())).forEach(p => out.addPage(p)); }
+  save(await out.save(), 'merged.pdf');
+}
+async function split() {
+  const src = await loadLib(files[0]); await need('zip');
+  const groups = parsePages(val('ranges'), src.getPageCount()), zip = new JSZip();
+  for (const [i, g] of groups.entries()) {
+    const out = await PDFLib.PDFDocument.create();
+    (await out.copyPages(src, g)).forEach(p => out.addPage(p));
+    zip.file(`part-${i + 1}.pdf`, await out.save());
+  }
+  save(await zip.generateAsync({type:'blob'}), base(files[0].name) + '-split.zip');
+}
+async function compress() {
+  const [dpi, q] = {low:[150, .8], mid:[110, .65], high:[80, .5]}[val('level')];
+  const bytes = await rasterPdf(files[0], {dpi, q});
+  if (bytes.length >= files[0].size) return 'ما صغر الملف بهالمستوى. جرّب ضغط أقوى أو خلك على الأصلي.';
+  save(bytes, base(files[0].name) + '-compressed.pdf');
+  return `صغر بنسبة ${Math.round((1 - bytes.length / files[0].size) * 100)}%`;
+}
+async function unlock() {
+  save(await rasterPdf(files[0], {password: val('pass')}), base(files[0].name) + '-unlocked.pdf');
+}
+// تدوير وحذف وترتيب
+async function pages() {
+  const src = await loadLib(files[0]);
+  const keep = state.pages.filter(p => !p.gone);
+  if (!keep.length) throw new Error('لازم تبقى صفحة وحدة على الأقل.');
+  const out = await PDFLib.PDFDocument.create();
+  const copied = await out.copyPages(src, keep.map(p => p.i));
+  copied.forEach((p, k) => { p.setRotation(PDFLib.degrees((p.getRotation().angle + keep[k].rot) % 360)); out.addPage(p); });
+  save(await out.save(), base(files[0].name) + '-edited.pdf');
+}
+async function watermark() {
+  const text = val('text').trim(); if (!text) throw new Error('اكتب نص العلامة المائية.');
+  const out = await loadLib(files[0]), mark = textCanvas(text, '#777');
+  await eachPage(files[0], async (p, i) => {
+    const v = p.getViewport({scale:1}), layer = canvasOf(v.width * 2, v.height * 2), x = layer.getContext('2d');
+    const w = Math.min(Math.hypot(layer.width, layer.height) * .7, mark.width * layer.height * .12 / mark.height);
+    x.translate(layer.width / 2, layer.height / 2);
+    x.rotate(-Math.atan2(v.height, v.width));
+    x.drawImage(mark, -w / 2, -w * mark.height / mark.width / 2, w, w * mark.height / mark.width);
+    await stamp(out, i - 1, v, layer, 0, 0, v.width, v.height, +val('opacity') / 100);
+  });
+  save(await out.save(), base(files[0].name) + '-watermark.pdf');
+}
+async function redact() {
+  if (!Object.values(state.marks).some(m => m.length)) throw new Error('اسحب على المناطق اللي تبي تخفيها.');
+  save(await rasterPdf(files[0], {paint:(x, i, k) => {
+    x.fillStyle = '#000';
+    for (const m of state.marks[i] || []) x.fillRect(m.x * k, m.y * k, m.w * k, m.h * k);
+  }}), base(files[0].name) + '-redacted.pdf');
+}
+async function crop() {
+  if (!state.crop) throw new Error('اسحب على الصفحة لتحديد الجزء المطلوب.');
+  const out = await loadLib(files[0]), {page, x, y, w, h} = state.crop, all = $('#o_all').checked;
+  const src = await state.doc.getPage(page), sv = src.getViewport({scale:1});
+  await eachPage(files[0], async (p, i) => {
+    if (!all && i !== page) return;
+    const v = p.getViewport({scale:1}), kx = v.width / sv.width, ky = v.height / sv.height;
+    const a = v.convertToPdfPoint(x * kx, y * ky), b = v.convertToPdfPoint((x + w) * kx, (y + h) * ky);
+    out.getPage(i - 1).setCropBox(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
+  });
+  save(await out.save(), base(files[0].name) + '-cropped.pdf');
+}
+async function applyMarks() {   // المحرر والتوقيع
+  if (!Object.values(state.marks).some(m => m.length)) throw new Error('اضغط على الصفحة عشان تضيف شي.');
+  const out = await loadLib(files[0]);
+  await eachPage(files[0], async (p, i) => {
+    const v = p.getViewport({scale:1});
+    for (const m of state.marks[i] || []) await stamp(out, i - 1, v, m.img, m.x, m.y, m.w, m.h, m.opacity);
+  });
+  save(await out.save(), base(files[0].name) + (tool.id === 'sign' ? '-signed.pdf' : '-edited.pdf'));
+}
+
+/* ---------- تحويلات ---------- */
+async function pdfToImages() {
+  await need('zip');
+  const type = tool.id === 'pdfjpg' ? 'jpg' : 'png', zip = new JSZip();
+  await eachPage(files[0], async (p, i) => zip.file(`page-${String(i).padStart(3, '0')}.${type}`,
+    await toBlob(await render(p, +val('dpi')), type === 'jpg' ? 'image/jpeg' : 'image/png', .9)));
+  save(await zip.generateAsync({type:'blob'}), base(files[0].name) + `-${type}.zip`);
+}
+async function imagesToPdf() {
+  await need('pdflib');
+  const out = await PDFLib.PDFDocument.create();
+  for (const [i, f] of files.entries()) {
+    say(`صورة ${i + 1} من ${files.length}`);
+    const bmp = await createImageBitmap(f), c = canvasOf(bmp.width, bmp.height, '#fff');
+    c.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
+    const img = tool.id === 'jpgpdf' ? await out.embedJpg(await bytesOf(c, 'image/jpeg', .9)) : await out.embedPng(await bytesOf(c));
+    const k = Math.min(1, 842 / Math.max(c.width, c.height)), w = c.width * k, h = c.height * k;
+    out.addPage([w, h]).drawImage(img, {x:0, y:0, width:w, height:h});
+  }
+  save(await out.save(), 'images.pdf');
+}
+async function pdfToText() {
+  const p = await textPages(files[0]);
+  save('\ufeff' + p.map(l => l.map(x => x.text).join('\n')).join('\n\n'), base(files[0].name) + '.txt', 'text/plain;charset=utf-8');
+}
+async function pdfToHtml() {
+  const p = await textPages(files[0]);
+  save(`<!doctype html><meta charset="utf-8"><title>${esc(base(files[0].name))}</title><body style="max-width:800px;margin:auto;padding:16px;font-family:sans-serif">${p.map(l => `<section>${l.map(x => `<p dir="${x.rtl ? 'rtl' : 'ltr'}">${esc(x.text)}</p>`).join('\n')}</section><hr>`).join('\n')}`, base(files[0].name) + '.html', 'text/html');
+}
+async function pdfToWord() {
+  const p = await textPages(files[0]); await need('docx');
+  const sections = p.map(lines => ({children: lines.map(l => new docx.Paragraph({bidirectional:l.rtl,
+    children:[new docx.TextRun({text:l.text, rightToLeft:l.rtl})]}))}));
+  save(await docx.Packer.toBlob(new docx.Document({sections})), base(files[0].name) + '.docx');
+}
+async function pdfToExcel() {
+  const p = await textPages(files[0]); await need('excel');
+  const wb = new ExcelJS.Workbook();
+  p.forEach((lines, i) => {
+    const ws = wb.addWorksheet('Page ' + (i + 1), {views:[{rightToLeft: lines.filter(l => l.rtl).length > lines.length / 2}]});
+    // أعمدة تقريبية حسب مواضع النص
+    const cols = [];
+    lines.flatMap(l => l.cells.map(c => c.x)).sort((a, b) => a - b).forEach(x => { if (!cols.length || x - cols.at(-1) > 25) cols.push(x); });
+    for (const l of lines) {
+      const row = [];
+      for (const c of l.cells) {
+        let k = cols.findLastIndex(x => c.x >= x - 1); if (l.rtl) k = cols.length - 1 - k;
+        while (row[k] !== undefined) k++;
+        const s = c.text.replace(/,/g, '');
+        row[k] = /^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(s) && s.length <= 15 ? Number(s) : c.text;
+      }
+      ws.addRow(Array.from(row, v => v ?? null));
+    }
+    ws.columns.forEach(c => c.width = 18);
+  });
+  save(await wb.xlsx.writeBuffer(), base(files[0].name) + '.xlsx');
+}
+async function pdfToPpt() {
+  await need('pptx');
+  const pptx = new PptxGenJS(); let W, H;
+  await eachPage(files[0], async (p, i) => {
+    const v = p.getViewport({scale:1});
+    if (i === 1) {
+      const k = Math.min(1, 56 * 72 / Math.max(v.width, v.height));
+      W = v.width * k / 72; H = v.height * k / 72;
+      pptx.defineLayout({name:'PDF', width:W, height:H}); pptx.layout = 'PDF';
+    }
+    const k = Math.min(W / v.width, H / v.height), w = v.width * k, h = v.height * k;
+    pptx.addSlide().addImage({data:(await render(p)).toDataURL('image/jpeg', .92), x:(W - w) / 2, y:(H - h) / 2, w, h});
+  });
+  save(await pptx.write({outputType:'blob'}), base(files[0].name) + '.pptx');
+}
+async function ocr() {
+  await need('ocr');
+  say('تحميل محرك القراءة…');
+  const worker = await Tesseract.createWorker(val('lang').split('+'), 1, {
+    workerPath: CDN + 'tesseract.js@5.1.1/dist/worker.min.js', corePath: CDN + 'tesseract.js-core@5.1.0'});
+  let text = '';
+  try {
+    const read = async img => text += (await worker.recognize(img)).data.text + '\n';
+    if (/\.pdf$/i.test(files[0].name)) await eachPage(files[0], async p => read(await render(p, 220)));
+    else for (const f of files) await read(f);
+  } finally { await worker.terminate(); }
+  if (!text.trim()) return 'ما لقينا نص.';
+  save('\ufeff' + text, base(files[0].name) + '-ocr.txt', 'text/plain;charset=utf-8');
+}
+async function htmlFile() {
+  await htmlToPdf([await files[0].text()], base(files[0].name));
+}
+
+/* ---------- واجهة الأدوات ---------- */
+const sel = (id, label, options) => el('label', {className:'f'}, label, el('select', {id:'o_' + id}, ...options.map(([v, t]) => el('option', {value:v, textContent:t}))));
+const inp = (id, label, props) => el('label', {className:'f'}, label, el('input', {id:'o_' + id, ...props}));
+const dpiOpt = () => sel('dpi', 'الدقة', [['150','جيدة'],['220','عالية'],['96','عادية']]);
+const IMG = '.png,.jpg,.jpeg,.webp';
+// المعرف، الاسم، رمز الأيقونة، الدالة، إعدادات إضافية
+const T = (id, name, icon, run, extra = {}) => ({id, name, icon, run, accept:'.pdf', ...extra});
+const GROUPS = [
+  ['المحرر', '#007aff', [T('editor','فتح المحرر','✎',applyMarks,{stage:'edit'})]],
+  ['ترتيب وتعديل', '#ff9500', [
+    T('merge','دمج','⊕',merge,{multi:true}),
+    T('split','تقسيم','✂',split,{opts:() => [inp('ranges','النطاقات (فاضي = كل صفحة لحالها)',{type:'text', placeholder:'1-3, 5', dir:'ltr'})]}),
+    T('compress','ضغط','⇲',compress,{opts:() => [sel('level','مستوى الضغط',[['low','خفيف'],['mid','متوسط'],['high','قوي']])], note:'الصفحات تتحول لصور، فما تقدر تنسخ النص بعدها.'}),
+    T('rotate','تدوير','↻',pages,{grid:'rotate'}),
+    T('delete','حذف صفحات','✕',pages,{grid:'delete'}),
+    T('reorder','ترتيب الصفحات','⇅',pages,{grid:'reorder'}),
+    T('crop','قص','⌗',crop,{stage:'crop', note:'القص يخفي الأطراف بس ما يمسحها من الملف.'}),
+    T('watermark','علامة مائية','≋',watermark,{opts:() => [inp('text','النص',{type:'text'}), inp('opacity','الوضوح',{type:'range', min:5, max:80, value:25})]})]],
+  ['حماية وتوقيع', '#34c759', [
+    T('unlock','إزالة كلمة المرور','🔓',unlock,{opts:() => [inp('pass','كلمة مرور الملف',{type:'password'})], note:'لازم تعرف كلمة المرور. النسخة الناتجة صور بدون قفل.'}),
+    T('sign','توقيع','✍',applyMarks,{stage:'sign', note:'توقيع مرسوم على الصفحة، مو توقيع رقمي بشهادة.'}),
+    T('redact','طمس','■',redact,{stage:'redact', note:'الملف كله يتحول لصور عشان النص المطموس ينمسح فعلاً.'}),
+    T('ocr','قراءة النص OCR','Aa',ocr,{accept:'.pdf,' + IMG, opts:() => [sel('lang','اللغة',[['ara+eng','عربي وإنجليزي'],['ara','عربي'],['eng','إنجليزي']])], note:'الناتج ملف نصي. راجعه لأن القراءة ممكن تغلط.'})]],
+  ['من PDF', '#ff3b30', [
+    T('pdfjpg','PDF إلى JPG','JPG',pdfToImages,{opts:() => [dpiOpt()]}),
+    T('pdfpng','PDF إلى PNG','PNG',pdfToImages,{opts:() => [dpiOpt()]}),
+    T('pdftxt','PDF إلى نص','TXT',pdfToText),
+    T('pdfword','PDF إلى Word','W',pdfToWord,{note:'ينقل النص فقط، بدون الصور والتنسيق.'}),
+    T('pdfppt','PDF إلى PowerPoint','P',pdfToPpt,{note:'كل صفحة تصير صورة في شريحة.'}),
+    T('pdfexcel','PDF إلى Excel','X',pdfToExcel,{note:'ترتيب الأعمدة تقريبي، راجع الأرقام قبل تعتمدها.'}),
+    T('pdfhtml','PDF إلى HTML','<>',pdfToHtml,{note:'ينقل النص فقط.'}),
+    T('pdfepub','PDF إلى EPUB','e',pdfToEpub,{note:'ينقل النص فقط.'})]],
+  ['إلى PDF', '#af52de', [
+    T('jpgpdf','JPG إلى PDF','JPG',imagesToPdf,{accept:'.jpg,.jpeg', multi:true}),
+    T('pngpdf','PNG إلى PDF','PNG',imagesToPdf,{accept:'.png', multi:true}),
+    T('wordpdf','Word إلى PDF','W',wordToPdf,{accept:'.docx', note:'تنسيق تقريبي.'}),
+    T('excelpdf','Excel إلى PDF','X',excelToPdf,{accept:'.xlsx', note:'الجداول فقط، بدون الرسوم والألوان.'}),
+    T('pptpdf','PowerPoint إلى PDF','P',pptToPdf,{accept:'.pptx', note:'تقريبي: النصوص والصور والجداول. الخلفيات والأشكال ما تنتقل.'}),
+    T('htmlpdf','HTML إلى PDF','<>',htmlFile,{accept:'.html,.htm', note:'الصور والملفات الخارجية ما تتحمل.'}),
+    T('epubpdf','EPUB إلى PDF','e',epubToPdf,{accept:'.epub'})]]
+];
+
+function buildHome(q = '') {
+  $('#list').replaceChildren(...GROUPS.flatMap(([title, color, tools]) => {
+    const rows = tools.filter(t => t.name.toLowerCase().includes(q.trim().toLowerCase())).map(t => {
+      const ic = el('span', {className:'ic', textContent:t.icon}); ic.style.background = color;
+      return el('button', {className:'row', onclick:() => location.hash = t.id}, ic, el('b', {textContent:t.name}), el('i', {textContent:'‹'}));
+    });
+    rows.forEach((r, i) => r.dataset.id = tools.filter(t => t.name.toLowerCase().includes(q.trim().toLowerCase()))[i].id);
+    return rows.length ? [el('h2', {textContent:title}), el('div', {className:'group'}, ...rows)] : [];
+  }));
+}
+function reset() {
+  session++; state.doc?.close(); state = {marks:{}}; files = [];
+  clearOut(); say(''); $('#work').replaceChildren(); $('#go').disabled = true; $('#file').value = '';
+}
+function route() {
+  tool = GROUPS.flatMap(g => g[2]).find(t => t.id === location.hash.slice(1));
+  reset();
+  $('#home').hidden = !!tool; $('#view').hidden = !tool;
+  scrollTo(0, 0);
+  if (!tool) return;
+  $('#title').textContent = tool.name;
+  $('#note').textContent = tool.note || '';
+  $('#file').accept = tool.accept; $('#file').multiple = !!tool.multi;
+  $('#pick').textContent = tool.multi ? 'اختر ملفات' : 'اختر ملف';
+  $('#hint').textContent = 'أو اسحبه هنا · ' + tool.accept.replaceAll('.', ' ').toUpperCase();
+  $('#opts').replaceChildren(...(tool.opts?.() || []));
+}
+async function setFiles(list) {
+  if (busy || !tool) return;
+  const ok = [...list].filter(f => tool.accept.split(',').some(a => f.name.toLowerCase().endsWith(a)));
+  reset();
+  if (!ok.length) return say('نوع الملف ما يناسب هالأداة.');
+  files = tool.multi ? ok : ok.slice(0, 1);
+  const mine = session;
+  showFiles();
+  try {
+    if (tool.grid || tool.stage) {
+      say('جاري الفتح…');
+      const doc = await openPdf(files[0]);
+      if (mine !== session) return doc.close();
+      state.doc = doc;
+      await (tool.grid ? buildGrid() : buildStage());
+      if (mine !== session) return;
+      say('');
+    }
+    $('#go').disabled = false;
+  } catch (e) { if (mine === session) say(explain(e)); }
+}
+function showFiles() {
+  if (tool.grid || tool.stage) return;
+  const move = i => { [files[i - 1], files[i]] = [files[i], files[i - 1]]; $('#work').replaceChildren(); showFiles(); };
+  $('#work').replaceChildren(...files.map((f, i) => el('div', {className:'bar'},
+    el('span', {textContent:`${f.name} · ${size(f.size)}`, dir:'auto'}),
+    ...(i ? [el('button', {textContent:'↑', ariaLabel:'تقديم', onclick:() => move(i)})] : []))));
+}
+async function buildGrid() {
+  const mine = session, doc = state.doc, grid = el('div', {className:'grid'});
+  state.pages = [];
+  $('#work').append(grid);
+  for (let i = 0; i < doc.numPages; i++) {
+    const c = await render(await doc.getPage(i + 1), 30);
+    if (mine !== session) return;
+    const p = {i, rot:0, gone:false}; state.pages.push(p);
+    const card = el('div', {className:'thumb'}, el('div', {className:'pv'}, c), el('div', {textContent:i + 1}));
+    const btn = (textContent, label, onclick) => card.append(el('button', {textContent, ariaLabel:label, onclick}));
+    if (tool.grid === 'rotate') btn('↻', 'تدوير', () => { p.rot += 90; c.style.transform = `rotate(${p.rot}deg)`; });
+    if (tool.grid === 'delete') btn('✕', 'حذف', () => card.classList.toggle('gone', p.gone = !p.gone));
+    if (tool.grid === 'reorder') for (const [t, step] of [['←', -1], ['→', 1]]) btn(t, step < 0 ? 'تقديم' : 'تأخير', () => {
+      const a = state.pages.indexOf(p), b = a + step;
+      if (b < 0 || b >= state.pages.length) return;
+      [state.pages[a], state.pages[b]] = [state.pages[b], state.pages[a]];
+      const other = grid.children[b];
+      step < 0 ? other.before(card) : other.after(card);
+    });
+    grid.append(card);
+  }
+}
+function signaturePad() {
+  const pad = el('canvas', {id:'pad', width:600, height:200}), x = pad.getContext('2d');
+  let drawing = false;
+  const at = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 200 / r.height]; };
+  pad.onpointerdown = e => { drawing = true; pad.setPointerCapture(e.pointerId); x.lineWidth = 4; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#0a2a6b'; x.beginPath(); x.moveTo(...at(e)); };
+  pad.onpointermove = e => { if (drawing) { x.lineTo(...at(e)); x.stroke(); state.signed = true; } };
+  pad.onpointerup = pad.onpointercancel = () => drawing = false;
+  return [el('span', {textContent:'ارسم توقيعك ثم اضغط على الصفحة'}), pad,
+    el('button', {textContent:'مسح التوقيع', onclick:() => { x.clearRect(0, 0, 600, 200); state.signed = false; }})];
+}
+async function buildStage() {
+  const kind = tool.stage, work = $('#work');
+  let page = 1, mode = kind === 'edit' ? 'text' : kind, start = null, view, token = 0;
+  const canvas = el('canvas'), layer = el('div', {id:'layer'}), num = el('span');
+  if (kind === 'sign') work.append(...signaturePad());
+  if (kind === 'edit') {
+    const seg = el('div', {className:'bar seg'});
+    for (const [m, t] of [['text','نص'],['highlight','تظليل'],['white','تغطية بيضاء'],['image','صورة']]) seg.append(el('button', {textContent:t, ariaPressed:String(m === mode), onclick:e => {
+      mode = m; [...seg.children].forEach(b => b.ariaPressed = String(b === e.target));
+      layer.classList.toggle('drag', m === 'highlight' || m === 'white');
+      $('#o_text').hidden = m !== 'text'; $('#o_img').hidden = m !== 'image';
+    }}));
+    work.append(seg, el('input', {id:'o_text', type:'text', placeholder:'اكتب النص ثم اضغط على الصفحة'}),
+      el('input', {id:'o_img', type:'file', accept:IMG, hidden:true, onchange:async e => {
+        const b = await createImageBitmap(e.target.files[0]); const c = canvasOf(b.width, b.height);
+        c.getContext('2d').drawImage(b, 0, 0); state.image = c; say('اضغط على الصفحة لوضع الصورة.');
+      }}), el('small', {textContent:'التغطية البيضاء ما تمسح المحتوى. للمعلومات الحساسة استخدم أداة الطمس.'}));
+  }
+  if (kind === 'sign' || kind === 'edit') work.append(el('label', {className:'f'}, 'الحجم', el('input', {id:'o_size', type:'range', min:8, max:80, value:25})));
+  if (kind === 'crop') work.append(el('label', {}, el('input', {id:'o_all', type:'checkbox', checked:true}), ' طبّق على كل الصفحات'));
+  const show = async () => {
+    const mine = ++token, p = await state.doc.getPage(page);
+    const c = await render(p, 110);
+    if (mine !== token) return;
+    view = p.getViewport({scale:1});
+    canvas.width = c.width; canvas.height = c.height; canvas.getContext('2d').drawImage(c, 0, 0);
+    num.textContent = `${page} / ${state.doc.numPages}`;
+    paint();
+  };
+  const boxEl = (m, css) => { const d = m.img ? el('img', {src:m.img.toDataURL()}) : el('div');
+    d.style.cssText = `left:${m.x / view.width * 100}%;top:${m.y / view.height * 100}%;width:${m.w / view.width * 100}%;height:${m.h / view.height * 100}%;${css}`; return d; };
+  function paint(draft) {
+    const list = kind === 'crop' ? (state.crop?.page === page ? [state.crop] : []) : state.marks[page] || [];
+    const css = m => kind === 'crop' ? 'border:2px solid #007aff;background:#007aff22' : kind === 'redact' ? 'background:#000' : `opacity:${m.opacity}`;
+    layer.replaceChildren(...list.map(m => boxEl(m, css(m))), ...(draft ? [boxEl(draft, 'border:2px dashed #007aff')] : []));
+  }
+  const point = e => { const r = layer.getBoundingClientRect(), clamp = v => Math.min(1, Math.max(0, v));
+    return [clamp((e.clientX - r.left) / r.width) * view.width, clamp((e.clientY - r.top) / r.height) * view.height]; };
+  const rect = (a, b) => ({x:Math.min(a[0], b[0]), y:Math.min(a[1], b[1]), w:Math.abs(a[0] - b[0]), h:Math.abs(a[1] - b[1])});
+  const dragging = () => ['redact','crop','highlight','white'].includes(mode);
+  layer.classList.toggle('drag', dragging());
+  layer.onpointerdown = e => { if (view && dragging()) { start = point(e); layer.setPointerCapture(e.pointerId); } };
+  layer.onpointermove = e => { if (start) paint(rect(start, point(e))); };
+  layer.onpointercancel = () => { start = null; paint(); };
+  layer.onpointerup = e => {
+    if (!start) return;
+    const r = rect(start, point(e)); start = null;
+    if (r.w < 4 || r.h < 4) return paint();
+    if (kind === 'crop') state.crop = {page, ...r};
+    else {
+      const m = {...r, opacity:1};
+      if (mode === 'highlight' || mode === 'white') {
+        m.img = canvasOf(8, 8, mode === 'white' ? '#fff' : '#ffd60a');
+        if (mode === 'highlight') m.opacity = .4;
+      }
+      (state.marks[page] ||= []).push(m);
+    }
+    paint();
+  };
+  layer.onclick = e => {
+    if (!view || dragging()) return;
+    let img, h = +$('#o_size').value;
+    if (mode === 'sign') { if (!state.signed) return say('ارسم توقيعك أول.'); img = canvasOf(600, 200); img.getContext('2d').drawImage($('#pad'), 0, 0); h *= 2.5; }
+    else if (mode === 'text') { const t = $('#o_text').value.trim(); if (!t) return say('اكتب النص أول.'); img = textCanvas(t); h *= 1.2; }
+    else { img = state.image; if (!img) return say('اختر صورة أول.'); h *= 4; }
+    const [x, y] = point(e), w = h * img.width / img.height;
+    (state.marks[page] ||= []).push({img, x:x - w / 2, y:y - h / 2, w, h, opacity:1});
+    say(''); paint();
+  };
+  const nav = step => { page = Math.min(state.doc.numPages, Math.max(1, page + step)); show(); };
+  work.append(el('div', {className:'bar'},
+    el('button', {textContent:'السابق', onclick:() => nav(-1)}), num, el('button', {textContent:'التالي', onclick:() => nav(1)}),
+    el('button', {textContent:'تراجع', onclick:() => { if (kind === 'crop') state.crop = null; else state.marks[page]?.pop(); paint(); }})),
+    el('div', {id:'stage'}, canvas, layer));
+  await show();
+}
+function explain(e) {
+  console.error(e);
+  if (e.name === 'PasswordException') return tool.id === 'unlock' ? 'كلمة المرور غير صحيحة أو ناقصة.' : 'الملف محمي. استخدم أداة إزالة كلمة المرور أول.';
+  if (/encrypted/i.test(e.message)) return 'الملف عليه قيود تشفير. مرره على أداة إزالة كلمة المرور أول.';
+  return 'صار خطأ: ' + (e.message || e);
+}
+$('#go').onclick = async () => {
+  if (busy) return;
+  busy = true; const mine = session;
+  $('#go').disabled = $('#file').disabled = true; clearOut(); say('جاري المعالجة…');
+  try {
+    const msg = await tool.run();
+    if (mine !== session) clearOut(); else say(msg || 'تم ✓');
+  } catch (e) { if (mine === session) say(explain(e)); }
+  busy = false; $('#file').disabled = false; $('#go').disabled = !files.length;
+};
+$('#file').onchange = e => setFiles(e.target.files);
+$('#back').onclick = () => { if (!busy) location.hash = ''; };
+$('#search').oninput = e => buildHome(e.target.value);
+for (const ev of ['dragover','drop']) addEventListener(ev, e => {
+  e.preventDefault();
+  $('#drop').classList.toggle('over', ev === 'dragover');
+  if (ev === 'drop') setFiles(e.dataTransfer.files);
+});
+addEventListener('hashchange', route);
+buildHome(); route();
 </script>
 </body>
 </html>
